@@ -4,7 +4,9 @@ import { login } from "../api/auth.js";
 import './Login.css'
 
 // 이메일, 비밀번호, 에러메세지, 로그인 요청 중인지
-function Login() {
+// [공부 메모] onLogin은 부모(App)가 넘겨준 함수.
+// 로그인 성공하면 이걸 호출해서 "로그인 됐어요!"라고 부모한테 알려줌 (자식 → 부모 소통 방법)
+function Login({ onLogin }) {
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [error, setError] = useState('')
@@ -24,8 +26,10 @@ function Login() {
         setError('')
 
         try {
+            // 로그인 요청 → 성공하면 서버가 세션 쿠키를 브라우저에 저장해줌
             const user = await login(email, password)
-            alert(`${user.name}님, 환영합니다!`)
+            // alert 대신 부모(App)한테 사용자 정보를 넘겨서 홈 화면으로 바뀌게 함
+            onLogin(user)
         } catch (err) {
             setError(err.message)
         } finally {

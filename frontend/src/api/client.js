@@ -25,6 +25,13 @@ export async function request(path, { method = 'GET', body, headers = {}, ...res
     },
     // JS 객체는 그대로 보낼 수 없어서 JSON 문자열로 바꿔서 보냅니다.
     body: body !== undefined ? JSON.stringify(body) : undefined,
+    // [공부 메모] 세션 로그인에서 제일 중요한 옵션!
+    // 세션 방식은 서버가 "로그인한 사람 정보"를 서버 메모리에 저장하고,
+    // 브라우저한테는 세션 ID가 담긴 쿠키(JSESSIONID 같은 것)만 줘.
+    // credentials: 'include'를 써야 요청할 때마다 그 쿠키를 같이 보내서
+    // 서버가 "아 이 사람 아까 로그인한 사람이구나" 하고 알아볼 수 있음.
+    // (이거 빼먹으면 로그인 성공해도 다음 요청에서 로그인 안 된 걸로 나옴 ㅠ)
+    credentials: 'include',
     ...rest,
   })
 
