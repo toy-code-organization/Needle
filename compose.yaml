@@ -1,7 +1,7 @@
 services:
   ai-server:
     build:
-      context: .
+      context: ./ai
       dockerfile: Dockerfile
     container_name: ai-onboarding-api
     ports:
