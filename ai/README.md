@@ -1,5 +1,22 @@
 # AI Onboarding API
 
+The AI service lives in `ai/`, alongside `backend/` and `frontend/`.
+The internal Python package remains `app`, so the server entry point is
+`app.main:app`.
+
+```text
+ai/
+  app/              FastAPI application and services
+  tests/            Python unit tests
+  requirements.txt  Python dependencies
+  Dockerfile        AI service image
+  .dockerignore     AI image build exclusions
+  README.md         This guide
+```
+
+Run all commands below from the repository root, which contains `compose.yaml`,
+`.env.example`, and `db/`. Docker builds the AI image using `ai/` as its context.
+
 ## Prerequisites
 
 - Docker Engine 29.6.1 or compatible
@@ -97,7 +114,7 @@ application:
 
 ```powershell
 docker compose run --rm --build `
-  -v "${PWD}\tests:/workspace/tests:ro" `
+  -v "${PWD}\ai\tests:/workspace/tests:ro" `
   ai-server python -m unittest discover -s tests -v
 ```
 
