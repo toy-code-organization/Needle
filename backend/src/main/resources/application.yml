@@ -16,3 +16,7 @@ spring:
 
 server:
   port: 8080
+  servlet:
+    session:
+      # 로그인 세션 유지 시간. 30분 동안 아무 요청이 없으면 자동 로그아웃됨
+      timeout: 30m
