@@ -1,11 +1,6 @@
 package com.needle.backend;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 // DB의 직원(employee) 한 명을 표현
 // [공부 메모] Document.java랑 똑같은 방식! @Entity 붙이면 테이블 한 줄 = 객체 하나
@@ -29,7 +24,8 @@ public class Employee {
     private String password;
 
     @Column(nullable = false, columnDefinition = "text")
-    private String role;
+    @Enumerated(EnumType.STRING)
+    private Role role;
 
     // JPA가 객체를 만들 때 쓰는 기본 생성자
     protected Employee() {
@@ -39,5 +35,5 @@ public class Employee {
     public String getName() { return name; }
     public String getEmail() { return email; }
     public String getPassword() { return password; }
-    public String getRole() { return role; }
+    public Role getRole() { return role; }
 }

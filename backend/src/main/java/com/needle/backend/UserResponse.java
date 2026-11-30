@@ -8,6 +8,6 @@ public record UserResponse(String name, String email, String role) {
 
     // Employee → UserResponse 로 바꿔주는 함수
     public static UserResponse from(Employee employee) {
-        return new UserResponse(employee.getName(), employee.getEmail(), employee.getRole());
+        return new UserResponse(employee.getName(), employee.getEmail(), employee.getRole().name());
     }
 }
