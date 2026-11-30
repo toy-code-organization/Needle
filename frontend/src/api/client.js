@@ -32,7 +32,9 @@ export async function request(path, { method = 'GET', body, headers = {}, ...res
   // 그래서 response.ok(상태코드 200~299 여부)를 직접 확인해서 에러를 던집니다.
   if (!response.ok) {
     const message = await response.text()
-    throw new Error(`API 요청 실패 (${response.status}): ${message}`)
+    const error = new Error(message || `요청에 실패했습니다. (${response.status})`)
+    error.status = response.status
+    throw error
   }
 
   // 204 No Content처럼 응답 본문이 없는 경우를 처리합니다.
