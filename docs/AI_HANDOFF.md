@@ -74,13 +74,19 @@ docker compose down
 개발환경 정본 파일:
 
 ```text
-Dockerfile       Python 이미지와 패키지 설치·실행 방식
-compose.yaml     개발 서버, 포트, 볼륨, 헬스체크
-requirements.txt FastAPI 상위 패키지 버전
-README.md        팀원용 실행·확인·종료 절차
-.dockerignore    Docker 빌드 제외 파일
-.gitignore       Git 제외 파일
+ai/app/              FastAPI 코드와 AI 서비스 모듈
+ai/tests/            AI 단위 테스트
+ai/Dockerfile        Python 이미지와 패키지 설치·실행 방식
+ai/requirements.txt  Python 의존성 버전
+ai/README.md         팀원용 실행·확인·종료·테스트 절차
+ai/.dockerignore     AI Docker 빌드 제외 파일
+compose.yaml         개발 서버, 포트, 볼륨, 헬스체크
+db/init/             PostgreSQL 초기화 SQL과 계정 구성
+.gitignore           Git 제외 파일
 ```
+
+AI 프로젝트는 `ai/` 아래에 모으고, 내부 Python 패키지명은 `app`으로 유지한다.
+Docker Compose 명령은 저장소 루트에서 실행하며 AI 이미지의 빌드 경로는 `./ai`다.
 
 실제 비밀번호·API 키·S3 인증정보가 들어가는 `.env`는 Git에 올리지 않는다.
 
