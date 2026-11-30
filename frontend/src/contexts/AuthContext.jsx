@@ -1,10 +1,18 @@
-import { createContext, useContext, useState } from "react";
-import { login as loginApi, logout as logoutApi } from "../api/auth.js";
+import { createContext, useContext, useState, useEffect } from "react";
+import { login as loginApi, logout as logoutApi, getMe } from "../api/auth.js";
 
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(null)
+    const [isChecking, setIsChecking] = useState(true)
+
+    useEffect(() => {
+        getMe()
+        .then((me) => setUser(me))
+        .catch(() => setUser(null))
+        .finally(() => setIsChecking(false))
+    }, [])
 
     const login = async (email, password) => {
         const loggedInUser = await loginApi(email, password)
@@ -21,7 +29,7 @@ export function AuthProvider({ children }) {
     }
 
     return (
-        <AuthContext.Provider value={{ user, login, logout }}>
+        <AuthContext.Provider value={{ user, isChecking, login, logout }}>
             {children}
         </AuthContext.Provider>
     )

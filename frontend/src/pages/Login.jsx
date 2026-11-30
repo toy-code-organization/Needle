@@ -1,12 +1,12 @@
 import { useState } from "react";
 import Button from "../components/Button.jsx";
 import './Login.css'
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext.jsx"
 
 // 이메일, 비밀번호, 에러메세지, 로그인 요청 중인지
 function Login() {
-    const { login } = useAuth()
+    const { login, user, isChecking } = useAuth()
     const navigate = useNavigate()
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
@@ -36,6 +36,10 @@ function Login() {
         }
     }
 
+    if (!isChecking && user) {
+        return <Navigate to="/" replace />
+    }
+    
     return (
         <main className="login-page">
             <form className="login-form" onSubmit={handleSubmit}>
