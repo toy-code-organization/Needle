@@ -1,5 +1,13 @@
-import { mockLogin } from '../test/mockAuth.js'
+import { request } from "./client.js";
 
-export async function login(email, password) {
-    return mockLogin(email, password)
+export function login(email, password) {
+    return request('/auth/login', { method: 'POST', body: { email, password } })
+}
+
+export function getMe() {
+    return request('/auth/me')
+}
+
+export function logout() {
+    return request('/auth/logout', { method: 'POST' })
 }
