@@ -1,10 +1,13 @@
 import { useState } from "react";
 import Button from "../components/Button.jsx";
-import { login } from "../api/auth.js";
 import './Login.css'
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext.jsx"
 
 // 이메일, 비밀번호, 에러메세지, 로그인 요청 중인지
 function Login() {
+    const { login } = useAuth()
+    const navigate = useNavigate()
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [error, setError] = useState('')
@@ -24,8 +27,8 @@ function Login() {
         setError('')
 
         try {
-            const user = await login(email, password)
-            alert(`${user.name}님, 환영합니다!`)
+            await login(email, password)
+            navigate('/')
         } catch (err) {
             setError(err.message)
         } finally {
