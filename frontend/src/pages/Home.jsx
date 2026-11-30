@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import Button from '../components/Button.jsx'
 import { useAuth } from '../contexts/AuthContext.jsx'
 
@@ -10,15 +10,6 @@ function Home() {
   const handleLogout = async () => {
     await logout()
     navigate('/login')
-  }
-
-  if (!user) {
-    return (
-      <main style={{ padding: '32px' }}>
-        <p>로그인이 필요합니다.</p>
-        <Link to="/login">로그인하러 가기</Link>
-      </main>
-    )
   }
 
   return (
