@@ -23,9 +23,6 @@ import org.springframework.web.bind.annotation.SessionAttribute;
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
-    // 세션에 저장할 때 쓰는 이름표. 오타 나면 못 찾으니까 상수로 만들어둠
-    private static final String LOGIN_EMPLOYEE_ID = "LOGIN_EMPLOYEE_ID";
-
     private final AuthService authService;
 
     public AuthController(AuthService authService) {
@@ -54,7 +51,7 @@ public class AuthController {
         // getSession(): 세션이 없으면 새로 만들어줌 → 이때 JSESSIONID 쿠키가 발급됨
         HttpSession session = request.getSession();
         // 세션에는 비번 말고 id만 저장 (필요할 때 DB에서 다시 찾으면 됨)
-        session.setAttribute(LOGIN_EMPLOYEE_ID, employee.getId());
+        session.setAttribute(SessionConst.LOGIN_EMPLOYEE_ID, employee.getId());
 
         return ResponseEntity.ok(UserResponse.from(employee));
     }
@@ -63,7 +60,7 @@ public class AuthController {
     // [공부 메모] @SessionAttribute: 세션에서 값을 바로 꺼내줌
     // required = false 안 붙이면 로그인 안 한 사람이 올 때 에러가 나서 붙임
     @GetMapping("/me")
-    public ResponseEntity<?> me(@SessionAttribute(name = LOGIN_EMPLOYEE_ID, required = false) Integer employeeId) {
+    public ResponseEntity<?> me(@SessionAttribute(name = SessionConst.LOGIN_EMPLOYEE_ID, required = false) Integer employeeId) {
         if (employeeId == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
         }
