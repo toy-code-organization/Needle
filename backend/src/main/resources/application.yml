@@ -2,6 +2,9 @@ spring:
   application:
     name: needle-backend
 
+  config:
+    import: optional:file:.env[.properties]
+
   datasource:
     url: jdbc:postgresql://localhost:5432/needle
     username: admin
