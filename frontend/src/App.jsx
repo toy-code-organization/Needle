@@ -1,5 +1,6 @@
 import { Routes, Route } from 'react-router-dom'
 import Home from './pages/Home.jsx'
+import Signup from './pages/Signup.jsx'
 import Login from './pages/Login.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 
@@ -17,6 +18,7 @@ function App() {
           } 
         />
       <Route path="/login" element={<Login />} />
+      <Route path='/signup' element={<Signup />} />
     </Routes>
   )
 }

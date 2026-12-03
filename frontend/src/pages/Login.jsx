@@ -1,14 +1,16 @@
 import { useState } from "react";
 import Button from "../components/Button.jsx";
 import './Login.css'
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext.jsx"
 
 // 이메일, 비밀번호, 에러메세지, 로그인 요청 중인지
 function Login() {
     const { login, user, isChecking } = useAuth()
     const navigate = useNavigate()
-    const [email, setEmail] = useState('')
+    const location = useLocation()
+    const signupEmail = location.state?.signupEmail
+    const [email, setEmail] = useState(signupEmail || '')
     const [password, setPassword] = useState('')
     const [error, setError] = useState('')
     const [isLoading, setIsLoading] = useState(false)
@@ -44,6 +46,7 @@ function Login() {
         <main className="login-page">
             <form className="login-form" onSubmit={handleSubmit}>
                 <h1>Needle 로그인</h1>
+                {signupEmail && <p className="login-success">가입이 완료되었습니다. 로그인해주세요</p>}
 
                 <label htmlFor="email">이메일</label>
                 <input 
@@ -72,6 +75,9 @@ function Login() {
                     label={isLoading ? '로그인 중...' : '로그인'}
                     disabled={isLoading}
                 />
+                <p className="login-link">
+                    계정이 없나요? <Link to="/signup">회원가입</Link>
+                </p>
             </form>
         </main>
     )
