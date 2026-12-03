@@ -2,7 +2,9 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 from httpx import HTTPError
 from pydantic import BaseModel, Field
+from psycopg import Error as DatabaseError
 
+from app.database import check_database_connection
 from app.services.ollama import OllamaClient
 
 
@@ -25,6 +27,15 @@ class ChatTestResponse(BaseModel):
 
 @app.get("/health")
 def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+@app.get("/health/db")
+async def database_health() -> dict[str, str]:
+    try:
+        await check_database_connection()
+    except (DatabaseError, ValueError) as exc:
+        raise HTTPException(status_code=503, detail="AI database unavailable") from exc
     return {"status": "ok"}
 
 

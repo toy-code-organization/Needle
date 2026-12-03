@@ -25,6 +25,7 @@ Run all commands below from the repository root, which contains `compose.yaml`,
 - FastAPI 0.162.2
 - Ollama 0.40.12
 - Ollama model `qwen3:8b`
+- Ollama embedding model `bge-m3:latest` (required for document indexing/search)
 
 Python and project packages run inside the container. A local Python virtual
 environment is not required.
@@ -138,6 +139,42 @@ Invoke-RestMethod `
   -ContentType "application/json; charset=utf-8" `
   -Body $body
 ```
+
+## AI database connection and document search
+
+Docker Compose passes `PGHOST=postgres`, `PGPORT=5432`, `PGDATABASE`,
+`PGUSER=ai_user`, and `PGPASSWORD` to the AI container. Database name and
+password come from the root `.env`. The backend's separate database is unchanged.
+`app.database.get_database_url()` reads this configuration for storage or search.
+Do not print the returned connection string because it contains the password.
+
+For an existing database volume, apply the AI table permissions once from the
+repository root (this does not delete data):
+
+```powershell
+Get-Content -Raw db/init/04-grant-ai-chunks.sql | docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1'
+docker compose up --build -d ai-server
+Invoke-RestMethod http://localhost:8000/health/db
+```
+
+The database health endpoint returns 200 only when the AI account can connect
+and read the chunks table; connection failures return 503 without credentials.
+
+Run a development search after indexing documents:
+
+```powershell
+docker compose exec ai-server python -m app.search "식대 얼마야?" --top-k 5
+```
+
+This command uses the configured Ollama embedding model and AI database. It
+searches all stored chunks; document permission/version filters and chat answers
+are separate work. The command does not expose a public search API.
+
+Search integration tests require an empty dedicated database whose name starts
+with `needle_test_`. Set `NEEDLE_TEST_DATABASE_URL` inside the test container,
+and initialize `vector`, schema `ai`, and the chunks table with AI account
+permissions first. Never point tests at the application database. Without this
+variable the database integration tests are skipped; unit tests still run.
 
 ## View logs
 
