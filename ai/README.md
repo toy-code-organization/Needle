@@ -167,14 +167,40 @@ docker compose exec ai-server python -m app.search "식대 얼마야?" --top-k 5
 ```
 
 This command uses the configured Ollama embedding model and AI database. It
-searches all stored chunks; document permission/version filters and chat answers
-are separate work. The command does not expose a public search API.
+searches all stored chunks; document permission/version filters are separate work.
+It returns search results, not generated answers, and does not expose a public
+search API.
 
 Search integration tests require an empty dedicated database whose name starts
 with `needle_test_`. Set `NEEDLE_TEST_DATABASE_URL` inside the test container,
 and initialize `vector`, schema `ai`, and the chunks table with AI account
 permissions first. Never point tests at the application database. Without this
 variable the database integration tests are skipped; unit tests still run.
+
+## Answer generation functions
+
+`app.services.answer_generator` provides two functions:
+
+- `build_answer_prompt(question, chunks)` combines the question, retrieved text,
+  and answer instructions into a prompt string without calling a model.
+- `await generate_answer(question, database_url, embedding_client, ollama_client,
+  top_k=5)` searches documents, builds the prompt, and asks Ollama for a complete
+  answer. Pass the connection information from `get_database_url()` and clients
+  created with `EmbeddingClient.from_environment()` and
+  `OllamaClient.from_environment()`.
+
+The result is `{"answer": "...", "sources": [...]}`. If search returns no chunks,
+the function returns the no-evidence message and an empty sources list without
+calling the answer model. Otherwise, `sources` contains the chunks supplied to
+the model; these are reference candidates, not verified citations for each claim.
+The prompt asks the model to refuse when retrieved text lacks the answer, but
+this instruction does not guarantee factual accuracy or resistance to document
+instructions. Search and model errors propagate to the caller.
+
+These functions are not yet connected to an answer API or UI. SSE streaming,
+permission/version filtering, and broader answer-quality evaluation remain
+separate work. The existing `/api/v1/chat/test` route is still a direct Ollama
+connection test and does not use document retrieval.
 
 ## View logs
 
