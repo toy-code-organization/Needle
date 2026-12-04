@@ -6,6 +6,7 @@ import Documents from './pages/Documents.jsx'
 import DocumentUpload from './pages/DocumentUpload.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import Layout from './components/Layout.jsx'
+import { MANAGE_ROLES } from './utils/roles.js'
 
 function App() {
   return (
@@ -24,8 +25,15 @@ function App() {
       >
         <Route path="/" element={<Home />} />
         <Route path="/documents" element={<Documents />} />
-        {/* TODO: 다음 작업(역할 가드)에서 매니저·관리자만 들어오게 막기 */}
-        <Route path="/documents/new" element={<DocumentUpload />} />
+        {/* 매니저, 관리자만 들어올 수 있음(직원은 권한없음 화면) */}
+        <Route 
+          path="/documents/new"
+          element={
+            <ProtectedRoute allowedRoles={MANAGE_ROLES}>
+              <DocumentUpload />
+            </ProtectedRoute>
+          }
+        />
       </Route>
 
       {/* 없는 주소는 홈 */}
