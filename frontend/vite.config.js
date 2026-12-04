@@ -15,4 +15,10 @@ export default defineConfig({
       },
     },
   },
+  // 테스트 설정 (npm test 할 때만 사용)
+  test: {
+    environment: 'jsdom', // 브라우저 대신 가짜 화면(jsdom)에서 실행
+    globals: true, // 테스트가 끝날 때마다 화면을 자동으로 정리
+    setupFiles: './src/setupTests.js',
+  },
 })
