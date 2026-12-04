@@ -34,3 +34,15 @@
     color: #d32f2f;
     font-size: 14px;
 }
+
+.login-success {
+    margin: 0 0 8px;
+    color: #2e7d32;
+    font-size: 14px;
+}
+
+.login-link {
+    margin: 8px 0 0;
+    text-align: center;
+    font-size: 14px;
+}

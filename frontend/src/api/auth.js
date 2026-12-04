@@ -11,3 +11,7 @@ export function getMe() {
 export function logout() {
     return request('/auth/logout', { method: 'POST' })
 }
+
+export function signup(name, email, password) {
+    return request('/auth/signup', { method: 'POST', body: { name, email, password } })
+}
