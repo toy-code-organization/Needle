@@ -3,7 +3,7 @@
 function Documents() {
     return (
         <section>
-            <h1>문서한</h1>
+            <h1>문서함</h1>
             <p>문서 목록 화면</p>
         </section>
     )
