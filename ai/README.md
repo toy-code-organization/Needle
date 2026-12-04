@@ -140,7 +140,7 @@ both test databases with `db/init/02-enable-vector.sql` and
 `db/init/03-create-document-chunks.sql`, using the existing database administrator.
 Connection strings can use `dbname=...` with the container's existing PG
 environment variables. Pass the two variables with `docker compose run -e`.
-The full local verification ran 84 tests without skips against both isolated
+The full local verification ran 106 tests without skips against both isolated
 test databases; do not report a skipped database case as a successful integration.
 
 Docker model-initialization cases (both models missing, already present, and
@@ -241,6 +241,15 @@ permission/version filtering, and broader answer-quality evaluation remain
 separate work. `/api/v1/chat/test` remains a direct Ollama connection test.
 
 ## View logs
+
+The opt-in `/api/v1/chat` route is now available for Spring integration against
+the isolated sample DB. It requires `ENABLE_INTERNAL_CHAT=true`, the dev-chat
+service and a 32–256 character printable ASCII `AI_SERVICE_TOKEN`.
+Only PUBLIC sample scopes can execute; private/mixed scopes return 503 without
+searching. This does not implement production permission filters.
+See [backend handoff](../docs/backend/AI_CHAT_INTEGRATION.md) and
+[frontend handoff](../docs/frontend/AI_CHAT_INTEGRATION.md).
+When enabled, `/openapi.json` describes its request, response and header auth.
 
 Compose enables background preparation of both Ollama models. `/health/models`
 returns 200 only while both models are resident; `/health` is only liveness.

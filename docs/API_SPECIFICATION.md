@@ -2,7 +2,8 @@
 
 ## 채팅 API v1 계약
 
-- [웹·백엔드·AI 채팅 계약 v1](CHAT_API_CONTRACT.md): 확정된 구현 기준. 개발용 API는 구현했고 정식 Spring·내부 API는 아직 미구현입니다.
+- [웹·백엔드·AI 채팅 계약 v1](CHAT_API_CONTRACT.md): 개발 API와 샘플 전용 내부 API를 구현했습니다. Spring·실문서 권한 검색은 후속 작업입니다.
+- [프론트 연결 안내](frontend/AI_CHAT_INTEGRATION.md), [백엔드 연결 안내](backend/AI_CHAT_INTEGRATION.md): 각 팀의 요청·응답·인증·오류·구현 및 테스트 기준입니다.
 - [AI 샘플 API 실행](DEV_CHAT_DEMO.md): 샘플 DB와 개발 API를 실행하는 방법입니다.
 - [프론트팀 채팅 요구사항](FRONTEND_CHAT_REQUIREMENTS.md): 화면·API 연결·오류·취소 처리 기준입니다. 프론트 구현은 포함하지 않습니다.
 - [채팅 API 엣지케이스](CHAT_API_EDGE_CASES.md): 입력·권한·실패·취소 등 구현 시 통과해야 할 항목입니다.

@@ -3,6 +3,7 @@
 > 2026-12-03 변경: 팀 기본 실행은 [Ollama 포함 Docker Compose](OLLAMA_TEAM_SETUP.md)로 전환했다.
 > 채팅 HTTP 구현 기준은 [API 계약 v1](CHAT_API_CONTRACT.md)을 따른다. 이 문서 아래의 PC Ollama 실행 정보는 이전 환경 기록이다.
 > 2026-12-04: [샘플 DB·개발 API](DEV_CHAT_DEMO.md)를 구현했다. 임시 프론트는 삭제하고 [프론트팀 요구사항](FRONTEND_CHAT_REQUIREMENTS.md)으로 전달한다. 정식 백엔드 연결·권한 검색·SSE는 후속 작업이다.
+> 2026-12-04 추가: 샘플 PUBLIC 전용 내부 `/api/v1/chat`를 구현했다. [백엔드팀](backend/AI_CHAT_INTEGRATION.md)·[프론트팀](frontend/AI_CHAT_INTEGRATION.md)은 각 안내에 따라 연결한다. 아래 오래된 계획의 SSE·실문서 검색은 구현 완료를 뜻하지 않는다.
 
 > 최종 갱신: 2026-11-08 (KST)
 > 프로젝트 경로: `C:\aiOnboarding\toy-pjt`
