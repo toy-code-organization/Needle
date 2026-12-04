@@ -53,6 +53,7 @@ class EmbeddingClientTests(unittest.IsolatedAsyncioTestCase):
                 "model": "bge-m3:latest",
                 "input": "연차는 15일입니다.",
                 "truncate": True,
+                "keep_alive": "300s",
             },
         )
         response.raise_for_status.assert_called_once_with()

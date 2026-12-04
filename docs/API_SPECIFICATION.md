@@ -1,5 +1,13 @@
 # API 명세
 
+## 채팅 API v1 계약
+
+- [웹·백엔드·AI 채팅 계약 v1](CHAT_API_CONTRACT.md): 확정된 구현 기준. 개발용 API는 구현했고 정식 Spring·내부 API는 아직 미구현입니다.
+- [AI 샘플 API 실행](DEV_CHAT_DEMO.md): 샘플 DB와 개발 API를 실행하는 방법입니다.
+- [프론트팀 채팅 요구사항](FRONTEND_CHAT_REQUIREMENTS.md): 화면·API 연결·오류·취소 처리 기준입니다. 프론트 구현은 포함하지 않습니다.
+- [채팅 API 엣지케이스](CHAT_API_EDGE_CASES.md): 입력·권한·실패·취소 등 구현 시 통과해야 할 항목입니다.
+- [팀원용 Ollama 실행 안내](OLLAMA_TEAM_SETUP.md): Docker Compose 실행을 팀 기본 방식으로 사용합니다.
+
 ## TXT 문서 업로드 및 목록 조회 (구현 코드 기준)
 
 ### POST /api/documents
