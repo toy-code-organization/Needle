@@ -1,5 +1,9 @@
 # AI 온보딩 프로젝트 핸드오프
 
+> 2026-12-03 변경: 팀 기본 실행은 [Ollama 포함 Docker Compose](OLLAMA_TEAM_SETUP.md)로 전환했다.
+> 채팅 HTTP 구현 기준은 [API 계약 v1](CHAT_API_CONTRACT.md)을 따른다. 이 문서 아래의 PC Ollama 실행 정보는 이전 환경 기록이다.
+> 2026-12-04: [샘플 DB·개발 API](DEV_CHAT_DEMO.md)를 구현했다. 임시 프론트는 삭제하고 [프론트팀 요구사항](FRONTEND_CHAT_REQUIREMENTS.md)으로 전달한다. 정식 백엔드 연결·권한 검색·SSE는 후속 작업이다.
+
 > 최종 갱신: 2026-11-08 (KST)
 > 프로젝트 경로: `C:\aiOnboarding\toy-pjt`
 > 상태: 설계 주요 결정 완료, Docker 기반 FastAPI 개발환경 구성 및 `/health` 검증 완료

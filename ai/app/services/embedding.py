@@ -2,12 +2,14 @@ import os
 from math import isfinite
 
 import httpx
+from app.model_runtime import idle_seconds
 
 
 class EmbeddingClient:
     def __init__(self, base_url: str, model: str) -> None:
         self.base_url = base_url.rstrip("/")
         self.model = model
+        self.keep_seconds = idle_seconds()
 
     @classmethod
     def from_environment(cls) -> "EmbeddingClient":
@@ -30,6 +32,7 @@ class EmbeddingClient:
             "model": self.model,
             "input": text,
             "truncate": True,
+            "keep_alive": f"{self.keep_seconds}s",
         }
 
         async with httpx.AsyncClient(timeout=120.0) as client:
