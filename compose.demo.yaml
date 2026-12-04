@@ -41,6 +41,8 @@ services:
     environment:
       ENABLE_DEV_CHAT: "true"
       DEV_CHAT_DATABASE_URL: "dbname=needle_demo_chat"
+      ENABLE_INTERNAL_CHAT: ${ENABLE_INTERNAL_CHAT:-false}
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-}
       OLLAMA_CHAT_TIMEOUT_SECONDS: "210"
     depends_on:
       demo-seed:

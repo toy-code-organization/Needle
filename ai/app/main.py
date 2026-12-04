@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 from app.database import check_database_connection
 from app.dev_chat import install_dev_chat
 from app.model_runtime import configured_runtime
+from app.internal_chat import install_internal_chat
 from app.services.ollama import OllamaClient
 
 
@@ -41,6 +42,7 @@ def create_app(*, warm_models=None) -> FastAPI:
     app.state.model_runtime = runtime
     ollama_client = OllamaClient.from_environment()
     install_dev_chat(app)
+    install_internal_chat(app)
 
     @app.get("/health")
     def health() -> dict[str, str]:

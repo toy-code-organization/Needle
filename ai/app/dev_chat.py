@@ -62,7 +62,7 @@ def reject_constant(value):
     raise ValueError("Non-standard JSON number")
 
 
-async def read_question(request):
+async def read_json(request, max_body=MAX_BODY):
     media = request.headers.get("content-type", "").lower().split(";")
     if media[0].strip() != "application/json" or request.headers.get("content-encoding", "identity").lower() != "identity":
         raise ChatError(415, "UNSUPPORTED_MEDIA_TYPE", "JSON 형식으로 요청해 주세요.")
@@ -72,20 +72,30 @@ async def read_question(request):
             raise ChatError(415, "UNSUPPORTED_MEDIA_TYPE", "UTF-8 형식을 사용해 주세요.")
     body = bytearray()
     async for piece in request.stream():
-        if len(body) + len(piece) > MAX_BODY:
+        if len(body) + len(piece) > max_body:
             raise ChatError(413, "PAYLOAD_TOO_LARGE", "요청 크기가 너무 큽니다.")
         body.extend(piece)
     try:
-        data = json.loads(body.decode("utf-8"), object_pairs_hook=unique_object,
+        return json.loads(body.decode("utf-8"), object_pairs_hook=unique_object,
                           parse_constant=reject_constant)
-        if type(data) is not dict or set(data) != {"question"} or type(data["question"]) is not str:
-            raise ValueError("Expected question only")
-        question = data["question"].strip(WHITESPACE)
-        if not 1 <= len(question) <= 2000 or any(c == "\0" or 0xD800 <= ord(c) <= 0xDFFF for c in question):
-            raise ValueError("Invalid question")
     except (ValueError, UnicodeError, RecursionError):
+        raise ChatError(400, "INVALID_REQUEST", "유효한 UTF-8 JSON 객체로 요청해 주세요.") from None
+
+
+def validate_question(value):
+    if type(value) is not str:
+        raise ChatError(400, "INVALID_REQUEST", "질문은 문자열이어야 합니다.")
+    question = value.strip(WHITESPACE)
+    if not 1 <= len(question) <= 2000 or any(c == "\0" or 0xD800 <= ord(c) <= 0xDFFF for c in question):
         raise ChatError(400, "INVALID_REQUEST", "질문은 공백을 제외해 1~2,000자로 입력해 주세요.") from None
     return question
+
+
+async def read_question(request):
+    data = await read_json(request)
+    if type(data) is not dict or set(data) != {"question"}:
+        raise ChatError(400, "INVALID_REQUEST", "question 필드만 보내 주세요.")
+    return validate_question(data["question"])
 
 
 async def model_call(operation, unavailable_code):
@@ -164,14 +174,15 @@ class DevChatService:
         async with asyncio.timeout(answer_budget):
             return await self.answer(question, self.database_url, self.embedding_client, self.ollama_client)
 
-    async def respond(self, request):
-        request_id = str(uuid4())
+    async def respond(self, request, *, question=None, request_id=None, started=None):
+        request_id = request_id or str(uuid4())
         tasks = []
         acquired = False
-        started = asyncio.get_running_loop().time()
+        started = asyncio.get_running_loop().time() if started is None else started
         try:
             async with asyncio.timeout(self.deadline):
-                question = await read_question(request)
+                if question is None:
+                    question = await read_question(request)
             if self.active:
                 raise ChatError(429, "BUSY", "다른 답변을 만들고 있습니다. 잠시 후 다시 시도해 주세요.")
             self.active, acquired = True, True
@@ -208,6 +219,7 @@ class DevChatService:
 
 
 def install_dev_chat(app):
+    app.state.chat_paths = {PATH}
     flag = os.getenv("ENABLE_DEV_CHAT", "false").lower()
     if flag not in ("true", "false"):
         raise ValueError("ENABLE_DEV_CHAT는 true 또는 false여야 합니다.")
@@ -223,7 +235,7 @@ def install_dev_chat(app):
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request, error):
-        if request.url.path != PATH:
+        if request.url.path not in app.state.chat_paths:
             return await http_exception_handler(request, error)
         code = "METHOD_NOT_ALLOWED" if error.status_code == 405 else "NOT_FOUND"
         return error_response(ChatError(error.status_code, code, "요청한 채팅 경로를 사용할 수 없습니다."), str(uuid4()))
