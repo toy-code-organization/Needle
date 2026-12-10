@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { askQuestion } from '../api/chat.js'
-import { countCodePoints, validateQuestion, MAX_QUESTION_LENGTH } from '../utils/question.js'
+import { countCodePoints, validateQuestion, MAX_QUESTION_LENGTH, normalizeQuestion } from '../utils/question.js'
 import './Chat.css'
 
 export const CHAT_TIMEOUT_MS = 900_000
@@ -50,7 +50,8 @@ function Chat() {
             // 취소된 요청의 늦은 응답은 무시
             if (controllerRef.current !== controller) return
             setResult({ question: value, ...answer })
-            setQuestion('')
+            // 기다리는 동안 새로 입력한 질문은 유지
+            setQuestion((current) => (normalizeQuestion(current) === value ? '' : current))
             setStatus('done')
         } catch (err) {
             if (controllerRef.current !== controller) return

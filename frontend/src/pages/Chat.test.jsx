@@ -126,6 +126,20 @@ describe('AI 질문 화면', () => {
             expect(await screen.findByText(html)).toBeInTheDocument()
             expect(container.querySelector('img')).toBeNull()
         })
+
+        it('답변을 기다리는 동안 새로 입력한 질문은 답변이 와도 지우지 않는다', async () => {
+            const pending = controllableRequest()
+            const user = userEvent.setup()
+            render(<Chat />)
+
+            await ask(user, '식대는?')
+            await user.clear(textarea())
+            await user.type(textarea(), '휴가는?')
+            await act(async () => pending.resolve(ANSWER))
+
+            expect(await screen.findByText('식대는 근무일 하루 12,000원입니다.')).toBeInTheDocument()
+            expect(textarea()).toHaveValue('휴가는?')
+        })
     })
 
     describe('전송 중', () => {
