@@ -68,7 +68,10 @@ async function readErrorBody(response) {
 
 // 상태코드와 응답 본문으로 화면에 보여줄 에러를 만듦
 function toApiError(status, body) {
-  if (UNREACHABLE_STATUSES.includes(status)) {
+  // 에러 코드가 있는 응답(AI 계약)은 서버가 정한 안전한 문장이라 그대로 씀
+  const isStructured = Boolean(body.code)
+
+  if (UNREACHABLE_STATUSES.includes(status) && !isStructured) {
     return new ApiError(NETWORK_ERROR_MESSAGE, { status })
   }
 
@@ -76,7 +79,8 @@ function toApiError(status, body) {
     DEFAULT_MESSAGES[status] ?? (status >= 500 ? SERVER_ERROR_MESSAGE : `요청에 실패했습니다. (${status})`)
 
   // 5xx는 서버 내부 사정이라 사용자에게 의미 없는 문장일 수 있어 기본 문장을 씀
-  const message = status < 500 && body.message ? body.message : fallback
+  const useServerMessage = body.message && (status < 500 || isStructured)
+  const message = useServerMessage ? body.message : fallback
 
   return new ApiError(message, { status, code: body.code, requestId: body.requestId })
 }
