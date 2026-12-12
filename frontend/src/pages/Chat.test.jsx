@@ -73,6 +73,28 @@ describe('AI 질문 화면', () => {
             expect(askQuestion).not.toHaveBeenCalled()
         })
 
+        it('글자 수는 앞뒤 공백을 빼고 센다', async () => {
+            const user = userEvent.setup()
+            render(<Chat />)
+
+            await user.type(textarea(), '  식대  ')
+
+            expect(screen.getByText('2 / 2000')).toBeInTheDocument()
+        })
+
+        it('앞뒤 공백을 빼면 2,000자인 질문은 강조하지 않고 보낼 수 있다', async () => {
+            askQuestion.mockResolvedValue(ANSWER)
+            const user = userEvent.setup()
+            render(<Chat />)
+
+            await user.click(textarea())
+            await user.paste(`  ${'가'.repeat(2000)}  `)
+            expect(screen.getByText('2000 / 2000')).not.toHaveClass('over')
+
+            await user.click(screen.getByRole('button', { name: '보내기' }))
+            expect(askQuestion).toHaveBeenCalledWith('가'.repeat(2000), { signal: expect.any(AbortSignal) })
+        })
+        
         it('예시 질문을 누르면 입력칸에 채운다', async () => {
             const user = userEvent.setup()
             render(<Chat />)

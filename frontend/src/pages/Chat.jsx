@@ -92,7 +92,7 @@ function Chat() {
         }
     }
 
-    const length = countCodePoints(question)
+    const length = countCodePoints(normalizeQuestion(question))
 
     return (
         <section className="chat">
