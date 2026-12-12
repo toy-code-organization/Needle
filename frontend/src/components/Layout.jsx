@@ -8,6 +8,7 @@ import './Layout.css'
 const MENUS = [
     { to: '/', label: '홈', end: true },
     { to: '/documents', label: '문서함', end: true },
+    { to: '/chat', label: 'AI 질문' },
     { to: '/documents/new', label: '문서 등록', manageOnly: true },
 ]
 

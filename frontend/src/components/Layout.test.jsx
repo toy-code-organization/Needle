@@ -44,11 +44,11 @@ describe('공통 레이아웃', () => {
     })
 
     describe('역할별 메뉴', () => {
-        it('직원에게는 홈, 문서함만 보인다', () => {
+        it('직원에게는 홈, 문서함, AI 질문만 보인다', () => {
             loginAs('EMPLOYEE')
             renderLayout()
 
-            expect(menuNames()).toEqual(['홈', '문서함'])
+            expect(menuNames()).toEqual(['홈', '문서함', 'AI 질문'])
         })
 
         it.each([
@@ -58,14 +58,14 @@ describe('공통 레이아웃', () => {
             loginAs(role)
             renderLayout()
 
-            expect(menuNames()).toEqual(['홈', '문서함', '문서 등록'])
+            expect(menuNames()).toEqual(['홈', '문서함', 'AI 질문', '문서 등록'])
         })
 
         it('역할을 모르는 사용자는 관리 메뉴를 보지 못한다', () => {
             loginAs('UNKNOWN')
             renderLayout()
 
-            expect(menuNames()).toEqual(['홈', '문서함'])
+            expect(menuNames()).toEqual(['홈', '문서함', 'AI 질문'])
         })
     })
 

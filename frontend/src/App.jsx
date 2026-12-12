@@ -4,6 +4,7 @@ import Signup from './pages/Signup.jsx'
 import Login from './pages/Login.jsx'
 import Documents from './pages/Documents.jsx'
 import DocumentUpload from './pages/DocumentUpload.jsx'
+import Chat from './pages/Chat.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import Layout from './components/Layout.jsx'
 import { MANAGE_ROLES } from './utils/roles.js'
@@ -25,6 +26,7 @@ function App() {
       >
         <Route path="/" element={<Home />} />
         <Route path="/documents" element={<Documents />} />
+        <Route path="/chat" element={<Chat />} />
         {/* 매니저, 관리자만 들어올 수 있음(직원은 권한없음 화면) */}
         <Route 
           path="/documents/new"
