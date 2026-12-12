@@ -94,7 +94,7 @@ describe('AI 질문 화면', () => {
             await user.click(screen.getByRole('button', { name: '보내기' }))
             expect(askQuestion).toHaveBeenCalledWith('가'.repeat(2000), { signal: expect.any(AbortSignal) })
         })
-        
+
         it('예시 질문을 누르면 입력칸에 채운다', async () => {
             const user = userEvent.setup()
             render(<Chat />)
@@ -265,6 +265,35 @@ describe('AI 질문 화면', () => {
             expect(screen.queryByText('식대는 근무일 하루 12,000원입니다.')).not.toBeInTheDocument()
             expect(screen.getByText('질문을 취소했습니다.')).toBeInTheDocument()
         })
+
+         it('A를 취소하고 B를 보낸 뒤 A의 응답이 늦게 와도 B의 로딩과 답변이 유지된다', async () => {
+            // 요청마다 따로 끝낼 수 있게 resolve를 순서대로 모아둠 (requests[0] = A, requests[1] = B)
+            const requests = []
+            askQuestion.mockImplementation(() => new Promise((resolve) => requests.push({ resolve })))
+            const leaveAnswer = { requestId: 'req-b', answer: '휴가는 3일 전까지 신청합니다.', sources: [] }
+            const user = userEvent.setup()
+            render(<Chat />)
+
+            // A 보내고 취소 → B 보내기
+            await ask(user, '식대는?')
+            await user.click(screen.getByRole('button', { name: '취소' }))
+            await user.clear(textarea())
+            await ask(user, '휴가는?')
+            expect(askQuestion).toHaveBeenCalledTimes(2)
+
+            // A의 응답이 늦게 도착 → 무시되고 B는 계속 로딩 중
+            await act(async () => requests[0].resolve(ANSWER))
+
+            expect(screen.queryByText('식대는 근무일 하루 12,000원입니다.')).not.toBeInTheDocument()
+            expect(screen.getByRole('status')).toHaveTextContent('답변을 만드는 중입니다')
+            expect(screen.getByRole('button', { name: '취소' })).toBeInTheDocument()
+
+            // B의 응답 도착 → B의 답변만 보임
+            await act(async () => requests[1].resolve(leaveAnswer))
+
+            expect(await screen.findByText('휴가는 3일 전까지 신청합니다.')).toBeInTheDocument()
+            expect(screen.getByText('Q. 휴가는?')).toBeInTheDocument()
+            expect(screen.queryByText('식대는 근무일 하루 12,000원입니다.')).not.toBeInTheDocument()
 
         it('화면을 떠나면 요청을 중단한다', async () => {
             pendingUntilAbort()
