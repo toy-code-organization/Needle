@@ -7,7 +7,7 @@ const USE_MOCK = import.meta.env.DEV && import.meta.env.VITE_CHAT_MOCK === 'true
 export async function askQuestion(question, { signal } = {}) {
     const data = USE_MOCK
         ? await mockAskQuestion(question, signal)
-        : await request('/chat', { method: 'POST', body: { question }, signal })
+        : await request('/chat', { method: 'POST', body: { question }, signal, useServerErrorMessage: true })
     return toChatAnswer(data)
 }
 

@@ -57,6 +57,7 @@ describe('askQuestion', () => {
             method: 'POST',
             body: { question: '식대는?' },
             signal: controller.signal,
+            useServerErrorMessage: true,
         })
         expect(result.sources[0].text).toBe('식대는 근무일 하루 12,345원 지급합니다.')
     })

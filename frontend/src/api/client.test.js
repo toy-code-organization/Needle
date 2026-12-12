@@ -167,10 +167,10 @@ describe('request', () => {
             [503, 'MODEL_UNAVAILABLE', '답변 모델에 연결할 수 없습니다.'],
             [502, 'INVALID_MODEL_RESPONSE', '답변을 만들지 못했습니다.'],
             [504, 'TIMEOUT', '답변 시간이 초과되었습니다.'],
-        ])('에러 코드가 있는 %i 응답(%s)은 서버 메시지와 요청 ID를 쓴다', async (status, code, message) => {
+        ])('서버 메시지를 쓰는 요청에서 에러 코드가 있는 %i 응답(%s)은 서버 메시지와 요청 ID를 쓴다', async (status, code, message) => {
             respondJson(status, { requestId: 'req-9', error: { code, message } })
 
-            const error = await catchError(request('/chat', { method: 'POST' }))
+            const error = await catchError(request('/chat', { method: 'POST', useServerErrorMessage: true }))
 
             expect(error.message).toBe(message)
             expect(error.code).toBe(code)
@@ -180,10 +180,31 @@ describe('request', () => {
         it('에러 코드가 있어도 메시지가 비어 있으면 기본 문장을 쓴다', async () => {
             respondJson(503, { requestId: 'req-9', error: { code: 'NOT_READY', message: '' } })
 
-            const error = await catchError(request('/chat', { method: 'POST' }))
+            const error = await catchError(request('/chat', { method: 'POST', useServerErrorMessage: true }))
 
             expect(error.message).toBe(SERVER_MESSAGE)
             expect(error.code).toBe('NOT_READY')
+        })
+
+        it.each([
+            [502, NETWORK_MESSAGE],
+            [503, NETWORK_MESSAGE],
+            [500, SERVER_MESSAGE],
+        ])('옵션이 없는 요청(기존 API)은 에러 코드가 있어도 %i 응답에 기본 문장을 쓴다', async (status, expected) => {
+            respondJson(status, { error: { code: 'DB_ERROR', message: 'SQL 오류: users 테이블을 찾을 수 없습니다.' } })
+
+            const error = await catchError(request('/documents'))
+
+            expect(error.message).toBe(expected)
+            expect(error.message).not.toContain('SQL')
+        })
+
+        it('옵션은 fetch로 넘기지 않는다', async () => {
+            respondJson(200, {})
+
+            await request('/chat', { method: 'POST', useServerErrorMessage: true })
+
+            expect(fetchMock.mock.calls[0][1]).not.toHaveProperty('useServerErrorMessage')
         })
 
         it('504 응답은 시간 초과로 안내한다', async () => {

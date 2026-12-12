@@ -67,9 +67,9 @@ async function readErrorBody(response) {
 }
 
 // 상태코드와 응답 본문으로 화면에 보여줄 에러를 만듦
-function toApiError(status, body) {
-  // 에러 코드가 있는 응답(AI 계약)은 서버가 정한 안전한 문장이라 그대로 씀
-  const isStructured = Boolean(body.code)
+function toApiError(status, body, useServerErrorMessage) {
+  // 서버 메시지를 쓰기로 한 요청(AI 채팅)에서, 에러 코드가 있는 응답만 서버 문장을 그대로 씀
+  const isStructured = useServerErrorMessage && Boolean(body.code)
 
   if (UNREACHABLE_STATUSES.includes(status) && !isStructured) {
     return new ApiError(NETWORK_ERROR_MESSAGE, { status })
@@ -95,9 +95,13 @@ function toApiError(status, body) {
  * @param {string} path - '/users' 처럼 BASE_URL 뒤에 붙는 경로
  * @param {object} options - method, body, headers 등 fetch 옵션
  *   skipSessionExpiry: true면 401이 와도 "세션 만료"로 처리하지 않음 (로그인·내 정보 확인용)
+ *   useServerErrorMessage: true면 에러 코드가 있는 5xx 응답도 서버 메시지를 그대로 표시 (AI 채팅용)
  * @throws {ApiError} 요청이 실패하면
  */
-export async function request(path, { method = 'GET', body, headers = {}, skipSessionExpiry = false, ...rest } = {}) {
+export async function request(
+  path,
+  { method = 'GET', body, headers = {}, skipSessionExpiry = false, useServerErrorMessage = false, ...rest } = {}
+) {
   let response
   try {
     response = await fetch(`${BASE_URL}${path}`, {
@@ -121,7 +125,7 @@ export async function request(path, { method = 'GET', body, headers = {}, skipSe
   // fetch는 404, 500 같은 에러 응답이어도 예외를 던지지 않습니다.
   // 그래서 response.ok(상태코드 200~299 여부)를 직접 확인해서 에러를 던집니다.
   if (!response.ok) {
-    const error = toApiError(response.status, await readErrorBody(response))
+    const error = toApiError(response.status, await readErrorBody(response), useServerErrorMessage)
 
     // 로그인한 상태에서 401 → 세션 만료. 요청을 자동으로 다시 보내지는 않음
     if (response.status === 401 && !skipSessionExpiry) {
