@@ -294,6 +294,7 @@ describe('AI 질문 화면', () => {
             expect(await screen.findByText('휴가는 3일 전까지 신청합니다.')).toBeInTheDocument()
             expect(screen.getByText('Q. 휴가는?')).toBeInTheDocument()
             expect(screen.queryByText('식대는 근무일 하루 12,000원입니다.')).not.toBeInTheDocument()
+         })
 
         it('화면을 떠나면 요청을 중단한다', async () => {
             pendingUntilAbort()
